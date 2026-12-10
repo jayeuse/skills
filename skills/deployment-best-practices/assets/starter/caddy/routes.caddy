@@ -1,0 +1,27 @@
+# Shared by Caddyfile and Caddyfile.office.
+encode zstd gzip
+request_body {
+	max_size 10MB
+}
+header {
+	Strict-Transport-Security "max-age=31536000"
+	X-Content-Type-Options "nosniff"
+}
+
+# Uvicorn and Node close idle connections after 5 s. Let go first, or a request
+# sent on a closing connection fails with 502.
+@api path /api/* /health
+handle @api {
+	reverse_proxy api:8000 {
+		transport http {
+			keepalive 3s
+		}
+	}
+}
+handle {
+	reverse_proxy web:3000 {
+		transport http {
+			keepalive 3s
+		}
+	}
+}

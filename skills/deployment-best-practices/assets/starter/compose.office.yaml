@@ -1,0 +1,8 @@
+# Added for office sites with a private name. In .env:
+#   COMPOSE_FILE=compose.yaml:compose.office.yaml
+#   CADDY_CONFIG=Caddyfile.office
+services:
+  caddy:
+    volumes:
+      - ./certs/tls:/srv/tls:ro
+      - ./certs/trust:/srv/trust:ro # never mount certs/ca

@@ -1,0 +1,22 @@
+# Office sites with a private name. Make the certificates first: bash certs.sh <name>
+
+# Plain HTTP serves only the trust page, so a new device can set itself up.
+http://{$SITE_ADDRESS} {
+	handle /trust {
+		redir /trust/ 308
+	}
+	handle_path /trust/* {
+		root * /srv/trust
+		header /ca.crt Content-Type application/x-x509-ca-cert
+		header /ca.mobileconfig Content-Type application/x-apple-aspen-config
+		file_server
+	}
+	handle {
+		redir https://{host}{uri} 308
+	}
+}
+
+https://{$SITE_ADDRESS} {
+	tls /srv/tls/server.crt /srv/tls/server.key
+	import routes.caddy
+}

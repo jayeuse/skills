@@ -1,0 +1,84 @@
+name: app
+
+x-service: &service
+  restart: unless-stopped
+  logging:
+    driver: local # rotates; the default driver can fill the disk
+
+# For the two app containers: they run as a normal user on a high port.
+x-hardened: &hardened
+  init: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  caddy:
+    <<: *service
+    image: caddy:2
+    ports: ["80:80", "443:443", "443:443/udp"] # the only published ports
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env}
+      CADDY_CONFIG: ${CADDY_CONFIG:-Caddyfile}
+    command: ["caddy", "run", "--config", "/etc/caddy/${CADDY_CONFIG:-Caddyfile}", "--adapter", "caddyfile"]
+    volumes:
+      - ./caddy:/etc/caddy:ro
+      - caddy_data:/data # certificates; do not delete
+      - caddy_config:/config
+    depends_on: [api, web]
+
+  web:
+    <<: [*service, *hardened]
+    image: ${IMAGE_REPO:?set IMAGE_REPO in .env}/web:${IMAGE_TAG:?set IMAGE_TAG}
+    build: ./web
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    <<: [*service, *hardened]
+    image: ${IMAGE_REPO}/api:${IMAGE_TAG}
+    build: ./api
+    environment: &api-env
+      DATABASE_URL: postgresql+psycopg://app:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/app
+      FORWARDED_ALLOW_IPS: "*" # safe only while no port is published; Caddy is the way in
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Run on purpose with `docker compose run --rm migrate`, never at startup.
+  migrate:
+    <<: *hardened
+    image: ${IMAGE_REPO}/api:${IMAGE_TAG}
+    profiles: [tools]
+    command: ["alembic", "upgrade", "head"]
+    environment: *api-env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    <<: *service
+    image: postgres:18
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_DB: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql # Postgres 18+; older versions use .../data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U app -d app"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db_data:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,24 @@
+[project]
+name = "app"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = []
+
+[dependency-groups]
+dev = ["mypy>=2.4", "pytest>=9.2", "ruff>=0.17"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff.lint]
+# BLE blind except, DTZ naive datetimes, ASYNC blocking calls, TID251 banned imports.
+select = ["E", "F", "I", "N", "UP", "B", "BLE", "DTZ", "ASYNC", "TID251"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"typing.Any".msg = "Use a real type, or `object` where data enters."
+
+[tool.mypy]
+files = ["."]
+strict = true
+disallow_any_explicit = true

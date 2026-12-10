@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up this device</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 2rem auto; padding: 0 1rem; }
+    code { display: block; padding: .75rem; background: #eee; color: #111; overflow-wrap: anywhere; }
+    summary { font-weight: 600; padding: .5rem 0; }
+  </style>
+</head>
+<body>
+  <h1>Set up this device</h1>
+  <p>Do this once, so that the device trusts <strong>{{NAME}}</strong>.</p>
+  <p>First, check that this security code matches the code your administrator gives you.
+     If it differs, stop and tell the administrator.</p>
+  <code>{{CODE}}</code>
+
+  <details>
+    <summary>iPhone or iPad</summary>
+    <ol>
+      <li>In Safari, open <a href="/trust/ca.mobileconfig">the profile</a> and allow the download.</li>
+      <li>Open Settings, tap "Profile Downloaded", and install it.</li>
+      <li>Open Settings, General, About, Certificate Trust Settings, and turn on trust for the new root.</li>
+    </ol>
+  </details>
+  <details>
+    <summary>Android</summary>
+    <ol>
+      <li>Download <a href="/trust/ca.crt">the certificate</a>.</li>
+      <li>In Settings, search for "CA certificate", then install the downloaded file.</li>
+    </ol>
+  </details>
+  <details>
+    <summary>Windows</summary>
+    <ol>
+      <li>Download <a href="/trust/ca.crt">the certificate</a> and open it.</li>
+      <li>Select "Install Certificate", "Local Machine", then the store "Trusted Root Certification Authorities".</li>
+      <li>Close the browser and open it again.</li>
+    </ol>
+  </details>
+  <details>
+    <summary>Mac</summary>
+    <ol>
+      <li>Download <a href="/trust/ca.crt">the certificate</a> and add it to the System keychain.</li>
+      <li>Open it in Keychain Access, and set Trust to "Always Trust".</li>
+    </ol>
+  </details>
+  <p>Firefox may keep its own list: import the certificate in its settings.</p>
+  <p><a href="https://{{NAME}}/">Open the application</a></p>
+</body>
+</html>
