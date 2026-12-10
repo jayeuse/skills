@@ -1,0 +1,27 @@
+# /etc/caddy/Caddyfile  (replace the name with yours)
+app.example.internal {
+	encode zstd gzip
+	request_body {
+		max_size 10MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+	}
+
+	@api path /api/* /health
+	handle @api {
+		reverse_proxy 127.0.0.1:8000 {
+			transport http {
+				keepalive 3s # shorter than the app's 5 s, or requests can fail with 502
+			}
+		}
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3000 {
+			transport http {
+				keepalive 3s # shorter than the app's 5 s, or requests can fail with 502
+			}
+		}
+	}
+}

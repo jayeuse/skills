@@ -1,0 +1,14 @@
+{
+  "name": "jayeuse",
+  "description": "Agent skills by jayeuse",
+  "owner": {
+    "name": "Ceejay Feruelo"
+  },
+  "plugins": [
+    {
+      "name": "dev-skills",
+      "source": "./",
+      "description": "13 engineering and workflow skills: specs, tests, debugging, review, FastAPI, React, TypeScript, Python, databases, Supabase, auth, and deployment"
+    }
+  ]
+}

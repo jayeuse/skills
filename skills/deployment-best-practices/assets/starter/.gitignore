@@ -1,0 +1,10 @@
+.env
+backups/
+releases.log
+release-*.tar.gz
+support-*.tar.gz
+# certificates and private keys placed by hand
+caddy/*.pem
+caddy/*.key
+caddy/*.crt
+certs/
