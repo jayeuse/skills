@@ -33,8 +33,8 @@ A neighbouring skill that is not installed, or does not match this stack, is not
 | Schema changes, migrations, types, tests | `references/schema-and-testing.md` |
 | Environments, CI/CD, connections, launch | `references/deploy.md` |
 | A new project | `architecture.md`, `data-access.md`, `auth.md`, `schema-and-testing.md`, `deploy.md` |
-| Product setup, current signatures, debugging | also load `~/.agents/skill-library/supabase/SKILL.md` |
-| Code that imports `@supabase/server` | also load `~/.agents/skill-library/supabase-server/SKILL.md` |
+| Product setup, current signatures, debugging | also load the official `supabase` skill, if installed (`npx skills add supabase/agent-skills --skill supabase`) |
+| Code that imports `@supabase/server` | also load the official `supabase-server` skill, if installed (`npx skills add supabase/server --skill supabase-server`) |
 
    Wrong: add a table and a policy from memory
    Correct: `References read: data-access.md, schema-and-testing.md`, then write the schema and its tests
